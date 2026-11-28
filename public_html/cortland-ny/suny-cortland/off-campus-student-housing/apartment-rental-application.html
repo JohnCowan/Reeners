@@ -39,6 +39,43 @@ foreach( array('first_name',
 
 
 $requiredErrorMsg = '';
+$errorList = array();
+
+// form ids that differ from the field names (for the error summary links)
+$fieldIds = array('first_name' => 'first-name', 'mid_name' => 'mid-name', 'last_name' => 'last-name');
+
+// error text shown under a field, inside its label so screen readers read it with the field
+function fieldError($name){
+  global $errorList;
+  if( empty($errorList[$name]) ){ return ''; }
+  return '<span class="form-error-text">' . htmlspecialchars($errorList[$name]) . '</span>';
+}
+
+// marks a field as invalid for screen readers
+function fieldInvalid($name){
+  global $errorList;
+  return empty($errorList[$name]) ? '' : ' aria-invalid="true"';
+}
+
+// box above the form listing each problem, linked to its field.  It is announced
+// by screen readers and gets keyboard focus when the page loads.
+function formErrorSummary(){
+  global $errorList, $fieldIds;
+  if( empty($errorList) ){ return; }
+  $n = count($errorList);
+  ?>
+  <div class="callout alert form-error-summary" id="form-errors" role="alert" tabindex="-1">
+    <h2>Please fix <?= $n ?> <?= $n == 1 ? 'problem' : 'problems' ?> with your form:</h2>
+    <ul>
+    <?php foreach( $errorList as $name => $text ){
+      $id = isset($fieldIds[$name]) ? $fieldIds[$name] : $name; ?>
+      <li><a href="#<?= $id ?>"><?= htmlspecialchars($text) ?></a></li>
+    <?php } ?>
+    </ul>
+  </div>
+  <script>document.getElementById('form-errors').focus();</script>
+  <?php
+}
 
 // honeypotFailed() (in myUtils.php) catches spam bots; real visitors don't see it
 if( !empty($action) && $action == 'Submit' && !honeypotFailed() )
@@ -104,49 +141,53 @@ if( !empty($action) && $action == 'Submit' && !honeypotFailed() )
 
   $errors = false;
 
-  $labels = array();
+  // one plain-language message per field with a problem.  They are shown in a
+  // summary above the form and next to each field (see formErrorSummary(), fieldError())
+  $errorList = array();
+
 	foreach ( $required as $key => $val ){
-		if( !$val ){
-      $errors = true;
-			$labels[$key] = "style='color: #b31b1b;'";
-      #$requiredErrorMsg .= "<li>$fields[$key] is requried</li>";
-      print "<p>errors: in required block</p>";
+		if( trim((string) $val) === '' ){
+      $errorList[$key] = $fields[$key] . ' is required.';
     }
-    
   }
 
-  $dobErrorMsg = '';
-
-  if( !preg_match('/\/|-/', $_REQUEST['dob']) ){
-	$errors = true;
-      $labels['dob'] = "style='color: #b31b1b;'";
-      #$dobErrorMsg = '<p style="color: b31b1b;">Your Date of Birth must be in the format of mm/dd/yyyy</p>';
-  }
-    
-  $length_error_message = '';
-
-  foreach ( $lengths as $key => $val ){
-    if( strlen($val) > $lengths[$key] ){
-	    $errors = true;
-      $err_len = strlen($val);
-      $length_error_message .= "<li>$fields[$key] cannot exceed $lengths[$key] characters in length.</li>";
-      print "<p>errors: in length block</p>";
+  // date of birth: mm/dd/yyyy (also accepts yyyy-mm-dd)
+  if( !isset($errorList['dob']) ){
+    $dob_ok = false;
+    if( preg_match('/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/', trim($dob), $m) ){
+      $dob_ok   = checkdate((int)$m[1], (int)$m[2], (int)$m[3]);
+      $dob_ymd  = sprintf('%04d-%02d-%02d', $m[3], $m[1], $m[2]);
+    }else if( preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', trim($dob), $m) ){
+      $dob_ok   = checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
+      $dob_ymd  = sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]);
     }
-    
+    if( !$dob_ok ){
+      $errorList['dob'] = 'Enter your date of birth as mm/dd/yyyy, for example 04/15/2006.';
+    }
   }
-  if( strlen($length_error_message) ){
-	  print '<p style="color: #b31b1b;">There are problems with the length of one or more of your entries.  
-              Please correct the following:</p>
-              <ul style="color: #b31b1b;">';
-      
-    print "</ul>";
+
+  // too long for the database
+  foreach ( $lengths as $key => $max ){
+    $val = isset($$key) ? (string) $$key : '';
+    if( !isset($errorList[$key]) && strlen($val) > $max ){
+      $errorList[$key] = $fields[$key] . " can be at most $max characters.";
+    }
   }
+
+  // list the problems in the same order as the form
+  $ordered = array();
+  foreach( $fields as $key => $label ){
+    if( isset($errorList[$key]) ){ $ordered[$key] = $errorList[$key]; }
+  }
+  $errorList = $ordered + $errorList;
+
+  $errors = count($errorList) > 0;
   
   $successful_entry = true;
   if( !$errors ){
     # do an insert
 
-    $dob = date('Y-m-d', strtotime($dob));
+    $dob = $dob_ymd;   // checked and converted to yyyy-mm-dd above
 
     $entry_date = date('Y-m-d',time());
     $sql = "insert into applicants
@@ -177,7 +218,7 @@ if( !empty($action) && $action == 'Submit' && !honeypotFailed() )
         <div class="grid-x grid-padding-x">
         	<div class="cell small-12 red center">
             <p>&nbsp;</p>
-            <p class="red" style="text-align: center;">Thank you for your interest in The Suites for you student housing needs, and for completing our online Request an Application form.  
+            <p class="red" style="text-align: center;" role="status">Thank you for your interest in The Suites for you student housing needs, and for completing our online Request an Application form.  
             <br />Your request has been recorded and an email sent to CornerStone Properties of Cortland.</p>
           </div>
         </div>
@@ -188,7 +229,7 @@ if( !empty($action) && $action == 'Submit' && !honeypotFailed() )
       <div class="grid-x grid-padding-x">
           <div class="cell small-12 red center">
           <p>&nbsp;</p>
-          <p class="red">Sorry, we were not able to record your information. Please try again.</p>
+          <p class="red" role="alert">Sorry, we were not able to record your information. Please try again, or call us at <a href="tel:+16077562921">(607) 756-2921</a>.</p>
         </div>
       </div>
     <?php
@@ -199,14 +240,11 @@ if( !empty($action) && $action == 'Submit' && !honeypotFailed() )
     <div class="grid-x grid-padding-x">
           <div class="cell small-12 red center">
 	      <p>&nbsp;</p>
-        <p class="red">There were errors with your form entry.  Problem areas are marked with RED text on the form below.</p>
+        <?php formErrorSummary(); ?>
       </div>
     </div>
     <?php
       $successful_entry = false;
-      print $dobErrorMsg;
-      print $length_error_message;
-      print $requiredErrorMsg;
   }
 
     if( $successful_entry == true ){
@@ -272,7 +310,7 @@ EOD;
   <div class="grid-x grid-padding-x">
           <div class="cell small-12 red center">
 		  <p>&nbsp;</p>
-	    <p class="red">Sorry, we could not send your request. Please wait a moment and try again, or call us at <a href="tel:+16077562921">(607) 756-2921</a>.</p>
+	    <p class="red" role="alert">Sorry, we could not send your request. Please wait a moment and try again, or call us at <a href="tel:+16077562921">(607) 756-2921</a>.</p>
 	  </div>
 	</div>
 	<?php
@@ -347,7 +385,7 @@ EOD;
 
 
       <div class="grid-x grid-padding-x">
-      	<div class="medium-12 columns red"><p>** denotes required fields:</p></div>
+      	<div class="medium-12 columns red"><p><span aria-hidden="true">**</span> denotes required fields</p></div>
       </div>
 
 
@@ -355,8 +393,9 @@ EOD;
 
       <div class="grid-x grid-padding-x">
       	<div class="cell small-12 medium-6">
-          <label for="first-name"><strong><span class="required">**</span> First Name</strong>
-      		  <input type="text" id="first-name" name="first_name" value="<?= $first_name ?? ''; ?>" required />
+          <label for="first-name"><strong><span class="required" aria-hidden="true">**</span> First Name</strong>
+      		  <input type="text" id="first-name" name="first_name" value="<?= htmlspecialchars($first_name ?? '') ?>"<?= fieldInvalid('first_name') ?> required />
+            <?= fieldError('first_name') ?>
           </label>
       	</div>
       </div>
@@ -364,23 +403,26 @@ EOD;
       <div class="grid-x grid-padding-x">
       	<div class="cell small-12 medium-6">
           <label for="mid-name"><strong>Middle Name or Init</strong>
-            <input type="text" id="mid-name" name="mid_name" value="<?= $mid_name ?? '' ?>">
+            <input type="text" id="mid-name" name="mid_name" value="<?= htmlspecialchars($mid_name ?? '') ?>"<?= fieldInvalid('mid_name') ?>>
+            <?= fieldError('mid_name') ?>
           </label>
       	</div>
       </div>
 
       <div class="grid-x grid-padding-x">
       	<div class="cell small-12 medium-6">
-          <label for="last-name"><strong><span class="required">**</span> Last Name</strong>
-            <input type="text" id="last-name" name="last_name" value="<?= $last_name ?? '' ?>" required />
+          <label for="last-name"><strong><span class="required" aria-hidden="true">**</span> Last Name</strong>
+            <input type="text" id="last-name" name="last_name" value="<?= htmlspecialchars($last_name ?? '') ?>"<?= fieldInvalid('last_name') ?> required />
+            <?= fieldError('last_name') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-      		<label for="addr1"><strong><span class="required">**</span> Street Address 1</strong>
-      	     <input type="text" id="addr1" name="addr1" value="<?= $addr1 ?? '' ?>" required />
+      		<label for="addr1"><strong><span class="required" aria-hidden="true">**</span> Street Address 1</strong>
+      	     <input type="text" id="addr1" name="addr1" value="<?= htmlspecialchars($addr1 ?? '') ?>"<?= fieldInvalid('addr1') ?> required />
+            <?= fieldError('addr1') ?>
           </label>
       	</div>
       </div>
@@ -388,39 +430,44 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="addr2"><strong>Street Address 2</strong>
-             <input type="text" id="addr2" name="addr2" value="<?= $addr2 ?? '' ?>" />
+             <input type="text" id="addr2" name="addr2" value="<?= htmlspecialchars($addr2 ?? '') ?>"<?= fieldInvalid('addr2') ?> />
+            <?= fieldError('addr2') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-          <label for="city"><strong><span class="required">**</span> City</strong>
-             <input type="text" id="city" name="city" value="<?= $city ?? '' ?>" required />
+          <label for="city"><strong><span class="required" aria-hidden="true">**</span> City</strong>
+             <input type="text" id="city" name="city" value="<?= htmlspecialchars($city ?? '') ?>"<?= fieldInvalid('city') ?> required />
+            <?= fieldError('city') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-          <label for="state"><strong><span class="required">**</span> State</strong>
-             <input type="text" id="state" name="state" value="<?= $state ?? '' ?>" required />
+          <label for="state"><strong><span class="required" aria-hidden="true">**</span> State</strong>
+             <input type="text" id="state" name="state" value="<?= htmlspecialchars($state ?? '') ?>"<?= fieldInvalid('state') ?> required />
+            <?= fieldError('state') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-          <label for="zip"><strong><span class="required">**</span> Zip</strong>
-             <input type="text" id="zip" name="zip" value="<?= $zip ?? '' ?>" required />
+          <label for="zip"><strong><span class="required" aria-hidden="true">**</span> Zip</strong>
+             <input type="text" id="zip" name="zip" value="<?= htmlspecialchars($zip ?? '') ?>"<?= fieldInvalid('zip') ?> required />
+            <?= fieldError('zip') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-          <label for="country"><strong><span class="required">**</span> Country</strong>
-             <input type="text" id="country" name="country" value="<?= $country ?? '' ?>" required />
+          <label for="country"><strong><span class="required" aria-hidden="true">**</span> Country</strong>
+             <input type="text" id="country" name="country" value="<?= htmlspecialchars($country ?? '') ?>"<?= fieldInvalid('country') ?> required />
+            <?= fieldError('country') ?>
           </label>
         </div>
       </div>
@@ -429,7 +476,8 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="home_phone"><strong>Home Phone</strong>
-             <input type="text" id="home_phone" name="home_phone" value="<?= $home_phone ?? '' ?>" />
+             <input type="text" id="home_phone" name="home_phone" value="<?= htmlspecialchars($home_phone ?? '') ?>"<?= fieldInvalid('home_phone') ?> />
+            <?= fieldError('home_phone') ?>
           </label>
         </div>
       </div>
@@ -437,7 +485,8 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="cell_phone"><strong>Cell Phone</strong>
-             <input type="text" id="cell_phone" name="cell_phone" value="<?= $cell_phone ?? '' ?>" />
+             <input type="text" id="cell_phone" name="cell_phone" value="<?= htmlspecialchars($cell_phone ?? '') ?>"<?= fieldInvalid('cell_phone') ?> />
+            <?= fieldError('cell_phone') ?>
           </label>
         </div>
       </div>
@@ -445,19 +494,20 @@ EOD;
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-          <label for="email"><strong><span class="required">**</span> Email</strong>
-             <input type="email" id="email" name="email" value="<?= $email ?? '' ?>" required />
+          <label for="email"><strong><span class="required" aria-hidden="true">**</span> Email</strong>
+             <input type="email" id="email" name="email" value="<?= htmlspecialchars($email ?? '') ?>"<?= fieldInvalid('email') ?> required />
+            <?= fieldError('email') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
-          <label for="dob"><strong><span class="required">**</span> Date of Birth (mm/dd/yyyy)</strong>
-            <?php
-            $dob = (isset($dob) && !empty($dob)) ? date('m/d/Y', strtotime($dob)) : date('m/d/Y');
-            ?>
-            <input type="text" class="datepicker" id="dob" name="dob" value="<?= $dob ?? '' ?>" />
+          <label for="dob"><strong><span class="required" aria-hidden="true">**</span> Date of Birth</strong>
+            <span class="help-text" id="dob-hint">mm/dd/yyyy, for example 04/15/2006</span>
+            <input type="text" id="dob" name="dob" value="<?= htmlspecialchars($dob ?? '') ?>"
+                   autocomplete="bday" aria-describedby="dob-hint" required<?= fieldInvalid('dob') ?> />
+            <?= fieldError('dob') ?>
           </label>
         </div>
       </div>
@@ -466,7 +516,8 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="cs_address"><strong>Cortland Address (if current student)</strong>
-             <input type="text" id="cs_address" name="cs_address" value="<?= $cs_address ?? '' ?>" />
+             <input type="text" id="cs_address" name="cs_address" value="<?= htmlspecialchars($cs_address ?? '') ?>"<?= fieldInvalid('cs_address') ?> />
+            <?= fieldError('cs_address') ?>
           </label>
         </div>
       </div>
@@ -475,16 +526,17 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="cs_landlord"><strong>Current Landlord (name &amp; address, please)</strong>
-             <input type="text" id="cs_landlord" name="cs_landlord" value="<?= $cs_landlord ?? '' ?>" />
+             <input type="text" id="cs_landlord" name="cs_landlord" value="<?= htmlspecialchars($cs_landlord ?? '') ?>"<?= fieldInvalid('cs_landlord') ?> />
+            <?= fieldError('cs_landlord') ?>
           </label>
         </div>
       </div>
 
       <div class="grid-x grid-padding-x">
       	<div class="cell small-12 medium-6">
-      		<label for="semyear"><strong><span class="red">**</span> Semester/Year Needed</strong>
-        		<select id="semyear" name="semyear">
-        		  <option value="" disabled selected>-- Select a Term --</option>
+      		<label for="semyear"><strong><span class="required" aria-hidden="true">**</span> Semester/Year Needed</strong>
+        		<select id="semyear" name="semyear" required<?= fieldInvalid('semyear') ?>>
+        		  <option value="" disabled <?= empty($semyear) ? 'selected' : '' ?>>-- Select a Term --</option>
         		  <?php 
         		    $curYear = date('Y',time());
         		    for( $i=$curYear; $i<=$curYear+2; $i++ ){
@@ -495,6 +547,7 @@ EOD;
         		    }
         		  ?>
         		</select>
+            <?= fieldError('semyear') ?>
           </label>
         </div>
       </div>
@@ -503,14 +556,16 @@ EOD;
       	<div class="cell small-12 medium-6">
       		<label for="location"><strong>Location Requested</strong>
            <select id="location" name="location">
-            <option value="" disabled selected>-- Select a Location --</option>
-             <option value="Groton Ave">112 Groton Ave</option>
-             <option value="50 Tompkins Ave">50 Tompkins St.</option>
-             <option value="52 Tompkins Ave">52 Tompkins St.</option>
-             <option value="52 Tompkins Ave">100 Tompkins St.</option>
-        	 <option value="7 Woodruff St">7 Woodruff St.</option>
-        	 <option value="91 Lincoln Ave">91 Lincoln Ave (F-2016).</option>
+            <option value="" disabled <?= empty($location) ? 'selected' : '' ?>>-- Select a Location --</option>
+            <?php
+            $locations = array('Groton Ave' => '112 Groton Ave', '50 Tompkins Ave' => '50 Tompkins St.',
+                               '52 Tompkins Ave' => '52 Tompkins St.', '100 Tompkins St' => '100 Tompkins St.',
+                               '7 Woodruff St' => '7 Woodruff St.', '91 Lincoln Ave' => '91 Lincoln Ave');
+            foreach( $locations as $val => $text ){ ?>
+             <option value="<?= $val ?>" <?= ($location == $val) ? 'selected' : '' ?>><?= $text ?></option>
+            <?php } ?>
            </select>
+          </label>
         </div>
       </div>
 
@@ -523,7 +578,8 @@ EOD;
       <div class="grid-x grid-padding-x">
       	<div class="cell small-12 medium-6">
           <label for="tennant2"><strong>2nd Tenant Name:</strong>
-      	    <input type="text" id="tennant2" name="tennant2" size="20" value="<?= $tennant2 ?? ''; ?>" />
+      	    <input type="text" id="tennant2" name="tennant2" size="20" value="<?= htmlspecialchars($tennant2 ?? '') ?>"<?= fieldInvalid('tennant2') ?> />
+            <?= fieldError('tennant2') ?>
           </label>
         </div>
       </div>
@@ -531,7 +587,8 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="tennant2_email"><strong>2nd Tenant Email:</strong>
-            <input type="email" id="tennant2_email" name="tennant2_email" value="<?= $tennant2_email ?? ''; ?>" />
+            <input type="email" id="tennant2_email" name="tennant2_email" value="<?= htmlspecialchars($tennant2_email ?? '') ?>"<?= fieldInvalid('tennant2_email') ?> />
+            <?= fieldError('tennant2_email') ?>
           </label>
         </div>
       </div>
@@ -539,7 +596,8 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="tennant3"><strong>3nd Tenant Name:</strong>
-            <input type="text" id="tennant3" name="tennant2" value="<?= $tennant3 ?? ''; ?>" />
+            <input type="text" id="tennant3" name="tennant3" value="<?= htmlspecialchars($tennant3 ?? '') ?>"<?= fieldInvalid('tennant3') ?> />
+            <?= fieldError('tennant3') ?>
           </label>
         </div>
       </div>
@@ -547,7 +605,8 @@ EOD;
       <div class="grid-x grid-padding-x">
         <div class="cell small-12 medium-6">
           <label for="tennant3_email"><strong>3rd Tenant Email:</strong>
-            <input type="email" id="tennant3_email" name="tennant3_email" value="<?= $tennant3_email ?? ''; ?>" />
+            <input type="email" id="tennant3_email" name="tennant3_email" value="<?= htmlspecialchars($tennant3_email ?? '') ?>"<?= fieldInvalid('tennant3_email') ?> />
+            <?= fieldError('tennant3_email') ?>
           </label>
         </div>
       </div>
@@ -555,7 +614,7 @@ EOD;
       <div class="grid-x grid-padding-x">
       	<div class="cell small-12 medium-6">
           <label for="comments"><strong>Additional Comments</strong>
-      		  <textarea name="comments" id="comments" cols="30" rows="7"><?= $comments ?? ''; ?></textarea>
+      		  <textarea name="comments" id="comments" cols="30" rows="7"><?= htmlspecialchars($comments ?? '') ?></textarea>
           </label>
         </div>
       </div>
@@ -637,7 +696,7 @@ EOD;
       	<img src="../../../images/cortland-ny/suny-cortland/off-campus-student-housing/apartments/student-apartment-kitchen.jpg" alt="student apartment kitchen" />
 
       	<p>&nbsp;</p>
-      	<img src="../../../images/cortland-ny/suny-cortland/off-campus-student-housing/apartments/student-apartment-bedroom.jpg" alt="student apartment living room" />
+      	<img src="../../../images/cortland-ny/suny-cortland/off-campus-student-housing/apartments/student-apartment-bedroom.jpg" alt="student apartment bedroom" />
 
       </div>
     </div>
@@ -650,16 +709,7 @@ EOD;
 </div><!-- role=main -->
 
 
- <script>
- $(document).ready(function(){
-   $( ".datepicker" ).datepicker(
-     {
-       changeMonth: true,
-       changeYear: true
-     }
-     );
- });
- </script>
+
 
 <?php getNews('request-application.html') ?>
 

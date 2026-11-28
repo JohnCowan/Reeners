@@ -747,3 +747,61 @@ footer.site-footer a:focus-visible {
   height: 1px;
   overflow: hidden;
 }
+
+/* pause / play button for the photo slideshow */
+.hero-pause {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.hero-pause:hover {
+  background-color: rgba(0, 0, 0, 0.9);
+}
+.hero-pause {
+  /* phones: top corner, so it doesn't cover the street-name sign in the photos */
+}
+@media screen and (max-width: 63.9375em) {
+  .hero-pause {
+    top: 0.5rem;
+    right: 0.5rem;
+    bottom: auto;
+  }
+}
+
+/* form errors: words, not just color */
+.form-error-summary {
+  max-width: 42rem;
+  margin: 1rem auto;
+  text-align: left;
+}
+.form-error-summary h2 {
+  font-size: 1.15rem;
+  color: #b31b1b;
+}
+.form-error-summary ul {
+  margin-bottom: 0;
+}
+.form-error-summary a {
+  color: #b31b1b;
+  text-decoration: underline;
+}
+
+.form-error-text {
+  display: block;
+  margin: -0.5rem 0 1rem;
+  color: #b31b1b;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+[aria-invalid=true] {
+  border: 2px solid #b31b1b;
+}

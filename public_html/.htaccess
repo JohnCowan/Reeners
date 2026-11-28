@@ -34,6 +34,15 @@ Header always set Content-Security-Policy: upgrade-insecure-requests
   Header set Cache-Control "no-cache"
 </FilesMatch>
 
+# Nov 2026: keep the lease and other documents out of search results.
+# (Visitors can still open them from the Documents page.)
+<FilesMatch "\.(pdf|doc|docx)$">
+  Header set X-Robots-Tag "noindex, nofollow"
+</FilesMatch>
+
+# Nov 2026: what-to-bring-to-college.html was a duplicate of the checklist page
+Redirect 301 /what-to-bring-to-college.html https://www.cortlandcollegehousing.com/college-apartment-checklist.html
+
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

@@ -54,21 +54,44 @@ function printHeaders($params){
        <meta charset="utf-8" />
        <!-- don't need this anymore? <meta http-equiv="x-ua-compatible" content="ie=edge"> -->
        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-       <title><?php print getPageTitle($params['title']); ?></title>
+       <title><?= htmlspecialchars(getPageTitle($params['title'])) ?></title>
 
        <!-- favicon icon -->
        <link rel="shortcut icon" type="image/jpg" href="<?= $path ?>images/cortland-ny/suny-cortland/off-campus-student-housing/Logos/favicon.ico" />
 
-       <!-- canonical tag to site home page -->
-       <link rel="canonical" href=“https://www.cortlandcollegehousing.com/index.html” />
+<?php
+       // this page's own address on the live site (used by the canonical and sharing tags)
+       $site_root  = 'https://www.cortlandcollegehousing.com';
+       $page_url   = $site_root . $_SERVER['PHP_SELF'];
+       $page_title = getPageTitle($params['title']);
+       $page_desc  = isset($params['description']) ? $params['description'] : '';
+       // picture shown when the page is shared; a page can choose its own with $params['image']
+       $share_img  = !empty($params['image']) ? $params['image']
+                   : $site_root . '/images/cortland-ny/suny-cortland/off-campus-student-housing/banner-images/50-tompkins-street-exterior-front-view-575.jpg';
+?>
+       <!-- canonical: each page points to its own address -->
+       <link rel="canonical" href="<?= htmlspecialchars($page_url) ?>" />
 
-       <meta name="description" content="<?php print $params['description'] ?>">
-       <meta name="keywords" content="<?php print $params['keywords'] ?>">
+       <meta name="description" content="<?= htmlspecialchars($page_desc) ?>">
+<?php if( !empty($params['keywords']) ){ ?>
+       <meta name="keywords" content="<?= htmlspecialchars($params['keywords']) ?>">
+<?php } ?>
+<?php if( preg_match('/\/ccAdmins\//', $_SERVER['PHP_SELF']) ){ ?>
+       <!-- keep the admin pages out of search results -->
+       <meta name="robots" content="noindex, nofollow">
+<?php } ?>
 
-       <meta property="og:title" content="social media sharing buttons php onlinecode.org"/>
-       <meta property="og:image" content="<?php print $path; ?>images/cortland-ny/suny-cortland/off-campus-student-housing/Logos/Facebook/facebook-f.gif"/>
-       <meta property="og:url" content="onlinecode.org"/>
-       <meta property="og:description" content="social media sharing buttons php onlinecode.org"/>
+       <!-- what Facebook, Messages, Slack, etc. show when a page is shared -->
+       <meta property="og:type" content="website" />
+       <meta property="og:site_name" content="Cornerstone Properties - Cortland College Housing" />
+       <meta property="og:title" content="<?= htmlspecialchars($page_title) ?>" />
+       <meta property="og:description" content="<?= htmlspecialchars($page_desc) ?>" />
+       <meta property="og:url" content="<?= htmlspecialchars($page_url) ?>" />
+       <meta property="og:image" content="<?= htmlspecialchars($share_img) ?>" />
+       <meta property="og:image:width" content="1000" />
+       <meta property="og:image:height" content="575" />
+       <meta property="og:image:alt" content="Cornerstone Properties student apartment building in Cortland, NY" />
+       <meta name="twitter:card" content="summary_large_image" />
       
 
         <!-- Compressed CSS -->
@@ -84,7 +107,6 @@ function printHeaders($params){
      <!-- slick banner css -->
      <link rel="stylesheet" href="<?= $path ?>includes/slick-master/slick/slick.css" />
      <link rel="stylesheet" href="<?= $path ?>includes/slick-master/slick/slick-theme.css" />
-     <link rel="stylesheet" href="https://code.jquery.com/ui/1.10.4/themes/ui-lightness/jquery-ui.css" />
      <!-- end slick css -->
      <!-- end  css code -->
 
@@ -92,7 +114,6 @@ function printHeaders($params){
      <script type="text/javascript" src="<?= $path ?>includes/js/vendor/jquery.js"></script>
      <script type="text/javascript" src="<?= $path ?>includes/ckeditor/ckeditor.js"></script>
      <script type="text/javascript" src="<?= $path ?>includes/slick-master/slick/slick.min.js"></script>
-     <script src="https://code.jquery.com/ui/1.10.4/jquery-ui.js"></script>
 
    </head>
         
@@ -261,11 +282,11 @@ function printBanner(){
 
    <!-- the sliding images.  .hero-backdrop holds a blurred copy of the current photo
         so the band fills the full browser width (the photos are only 1000px wide) -->
-   <div class="hero-photos">
+   <div class="hero-photos" role="region" aria-roledescription="slideshow" aria-label="Photos of our apartment buildings">
       <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="hero-backdrop" aria-hidden="true"></div>
 
-      <div class="hero-slider single-item">
+      <div class="hero-slider single-item" id="hero-slider">
           <div class="multiple">
             <img src="<?php print $img ?>7-woodruff-street-exterior-front-view-575.jpg" 
             alt="apartment 7 woodruff str cortland ny" />
@@ -295,6 +316,9 @@ function printBanner(){
             alt="apartment 91 lincoln cortland ny" />
           </div>
       </div> <!-- hero-slider -->
+
+      <!-- moving content must have a way to stop it (WCAG 2.2.2) -->
+      <button type="button" class="hero-pause" aria-controls="hero-slider">Pause slideshow</button>
    </div> <!-- hero-photos -->
 
    <!-- tagline strip (replaces the old text rows and the "Reserve Your Place Today" row) -->
@@ -542,12 +566,24 @@ function printFooter(){
         $slider.on('beforeChange', function(e, slick, current, next){
           setBackdrop($(slick.$slides[next]).find('img').attr('src'));
         });
+        // visitors who ask their device for less motion get a still photo (they can press Play)
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var playing = !reduceMotion;
+        var $pause = $('.hero-pause');
+        function setPauseButton(){ $pause.text(playing ? 'Pause slideshow' : 'Play slideshow'); }
+        setPauseButton();
+        $pause.on('click', function(){
+          if( playing ){ $slider.slick('slickPause'); } else { $slider.slick('slickPlay'); }
+          playing = !playing;
+          setPauseButton();
+        });
+
         $slider.slick({
           slidesToShow: 1,
           slidesToScroll: 1,
           speed: 300,
           dots: false,
-          autoplay: true,
+          autoplay: playing,
           infinite: true,
           responsive: [ { breakpoint: 640, settings: { arrows: false } } ]
         });

@@ -579,3 +579,47 @@ footer.site-footer a:focus-visible {
   height: 1px;
   overflow: hidden;
 }
+
+
+/* pause / play button for the photo slideshow */
+.hero-pause {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3;
+  padding: .4rem .8rem;
+  background-color: rgba(0,0,0,.7);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 3px;
+  color: $white;
+  font-size: .875rem;
+  cursor: pointer;
+  &:hover { background-color: rgba(0,0,0,.9); }
+
+  /* phones: top corner, so it doesn't cover the street-name sign in the photos */
+  @media screen and (max-width: 63.9375em) {
+    top: .5rem;
+    right: .5rem;
+    bottom: auto;
+  }
+}
+
+/* form errors: words, not just color */
+.form-error-summary {
+  max-width: 42rem;
+  margin: 1rem auto;
+  text-align: left;
+  h2 { font-size: 1.15rem; color: $red; }
+  ul { margin-bottom: 0; }
+  a { color: $red; text-decoration: underline; }
+}
+.form-error-text {
+  display: block;
+  margin: -.5rem 0 1rem;
+  color: $red;
+  font-weight: bold;
+  font-size: .9rem;
+}
+[aria-invalid="true"] {
+  border: 2px solid $red;
+}
