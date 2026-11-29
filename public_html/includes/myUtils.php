@@ -191,38 +191,31 @@ function getPageTitle($title) {
 function printTopNavs(){
   global $path;
 
-  ### variables to help show which link is currently active
-  #
-  $home_active     = preg_match('/^\/index/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $about_active    = preg_match('/about/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $locations_active = preg_match('/apartment-locations/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $describe_active   = preg_match('/apartment-descriptions/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $floorplan_active   = preg_match('/apartment-floorplans/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $application_active = preg_match('/apartment-rental-application/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $lease_active   = preg_match('/lease/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $docs_active   = preg_match('/documents/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $contact_active  = preg_match('/contact-us/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $apartments_active  = preg_match('/apartments\/|apartment-(descriptions|floorplans|locations)/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $tompkins_50_active  = preg_match('/apartments\/50-tompkins-str/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $tompkins_52_active  = preg_match('/apartments\/52-tompkins-str/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $tompkins_100_active  = preg_match('/apartments\/100-tompkins-str/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $groton_active  = preg_match('/apartments\/112-groton-ave/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $woodruff_active  = preg_match('/apartments\/7-woodruff-str/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $lincoln_active  = preg_match('/apartments\/91-lincoln-ave/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  $checklist_active = preg_match('/college-apartment-checklist/', $_SERVER['PHP_SELF']) ? 'active' : '';
-  // the application page lives under "Important Documents"
-  if( $application_active ){ $docs_active = 'active'; }
-
+  $self = $_SERVER['PHP_SELF'];
   $apts = $path."cortland-ny/suny-cortland/off-campus-student-housing/";
+
+  // which section of the menu the current page belongs to (highlights the top-level item)
+  $about_section      = preg_match('/about/', $self);
+  $apartments_section = preg_match('/apartments\/|apartment-(descriptions|floorplans|locations|rental-application)/', $self);
+  $resources_section  = preg_match('/living-off-campus|college-apartment-checklist|documents/', $self);
+  $contact_section    = preg_match('/contact-us/', $self);
+  $on_application     = preg_match('/apartment-rental-application/', $self);
+
+  // prints one menu link; marks it as the current page when $pattern matches this page's address
+  $item = function($href, $text, $pattern) use ($self){
+    $current = ($pattern !== '' && preg_match($pattern, $self));
+    print '<li' . ($current ? ' class="active"' : '') . '><a href="' . $href . '"' . ($current ? ' aria-current="page"' : '') . '>' . $text . '</a></li>' . "\n";
+  };
   ?>
 
   <!-- sticky top navigation.  Small/medium screens: "Menu" button opens an accordion.
-       Large screens (1024px+): horizontal bar with drop-downs.  Uses Foundation 6.8 (see printFooter) -->
+       Large screens (1024px+): horizontal bar with drop-downs.  Uses Foundation 6.8 (see printFooter)
+       The business name links to the home page (there is no separate "Home" link). -->
   <div id="site-nav" role="navigation" aria-label="Main navigation">
 
     <!-- small + medium screens -->
     <div class="title-bar" data-responsive-toggle="main-menu" data-hide-for="large">
-      <a class="brand" href="<?php print $path ?>index.html">CORNERSTONE PROPERTIES</a>
+      <a class="brand" href="<?php print $path ?>index.html" aria-label="Cornerstone Properties home page">CORNERSTONE PROPERTIES</a>
       <button class="menu-toggle" type="button" data-toggle="main-menu" aria-controls="main-menu" aria-label="Menu">
         <span class="menu-icon"></span><span class="menu-toggle-text">Menu</span>
       </button>
@@ -230,42 +223,46 @@ function printTopNavs(){
 
     <div class="top-bar" id="main-menu">
       <div class="top-bar-left">
-        <a class="brand show-for-large" href="<?php print $path ?>index.html">CORNERSTONE PROPERTIES</a>
+        <a class="brand show-for-large" href="<?php print $path ?>index.html" aria-label="Cornerstone Properties home page">CORNERSTONE PROPERTIES</a>
 
         <ul class="vertical large-horizontal menu" data-responsive-menu="accordion large-dropdown">
-           <li class="<?php print $home_active ?>"><a href="<?php print $path ?>index.html">Home</a></li>
 
-           <li class="<?php print $about_active ?>"><a href="<?php print $path ?>about-us.html">About Us</a></li>
+           <li class="<?php print $about_section ? 'active' : '' ?>"><a href="<?php print $path ?>about-us.html"<?php print $about_section ? ' aria-current="page"' : '' ?>>About Us</a></li>
 
-           <li class="<?php print $apartments_active ?>"><a href="<?php print $apts ?>apartments/index.html">Apartments</a>
+           <li class="<?php print $apartments_section ? 'active' : '' ?>"><a href="<?php print $apts ?>apartments/index.html">Apartments</a>
               <ul class="vertical menu nested">
-                <li><a href="<?php print $apts ?>apartments/index.html">All Apartments</a></li>
-                <li class="<?php print $describe_active ?>"><a href="<?php print $apts ?>apartment-descriptions.html">Descriptions</a></li>
-                <li class="<?php print $floorplan_active ?>"><a href="<?php print $apts ?>apartment-floorplans.html">FloorPlans</a></li>
-                <li class="<?php print $locations_active ?>"><a href="<?php print $apts ?>apartment-locations.html">Locations</a></li>
-                <li class="<?php print $tompkins_50_active ?>"><a href="<?php print $apts ?>apartments/50-tompkins-str.html">50 Tompkins Str</a></li>
-                <li class="<?php print $tompkins_52_active ?>"><a href="<?php print $apts ?>apartments/52-tompkins-str.html">52 Tompkins Str</a></li>
-                <li class="<?php print $tompkins_100_active ?>"><a href="<?php print $apts ?>apartments/100-tompkins-str.html">100 Tompkins Str</a></li>
-                <li class="<?php print $groton_active ?>"><a href="<?php print $apts ?>apartments/112-groton-ave.html">112 Groton Ave</a></li>
-                <li class="<?php print $woodruff_active ?>"><a href="<?php print $apts ?>apartments/7-woodruff-str.html">7 Woodruff Str</a></li>
-                <li class="<?php print $lincoln_active ?>"><a href="<?php print $apts ?>apartments/91-lincoln-ave.html">91 Lincoln Ave</a></li>
+                <?php
+                $item($apts.'apartment-rental-application.html', 'Apply Now',        '/apartment-rental-application/');
+                $item($apts.'apartments/index.html',             'All Apartments',   '/apartments\/index/');
+                $item($apts.'apartment-descriptions.html',       'Descriptions',     '/apartment-descriptions/');
+                $item($apts.'apartment-floorplans.html',         'Floor Plans',      '/apartment-floorplans/');
+                $item($apts.'apartment-locations.html',          'Locations',        '/apartment-locations/');
+                $item($apts.'apartments/50-tompkins-str.html',   '50 Tompkins St',   '/50-tompkins-str/');
+                $item($apts.'apartments/52-tompkins-str.html',   '52 Tompkins St',   '/52-tompkins-str/');
+                $item($apts.'apartments/100-tompkins-str.html',  '100 Tompkins St',  '/100-tompkins-str/');
+                $item($apts.'apartments/112-groton-ave.html',    '112 Groton Ave',   '/112-groton-ave/');
+                $item($apts.'apartments/7-woodruff-str.html',    '7 Woodruff St',    '/7-woodruff-str/');
+                $item($apts.'apartments/91-lincoln-ave.html',    '91 Lincoln Ave',   '/91-lincoln-ave/');
+                ?>
               </ul>
            </li>
 
-           <li class="<?php print $docs_active ?>"><a href="<?php print $path ?>documents.html"><span class="nav-wide">Important </span>Documents</a>
+           <li class="<?php print $resources_section ? 'active' : '' ?>"><a href="<?php print $path ?>living-off-campus-in-cortland.html">Student Resources</a>
               <ul class="vertical menu nested">
-                <li class="<?php print preg_match('/documents/', $_SERVER['PHP_SELF']) ? 'active' : '' ?>"><a href="<?php print $path ?>documents.html">Documents</a></li>
-                <li class="<?php print $application_active ?>"><a href="<?php print $apts ?>apartment-rental-application.html">Application</a></li>
+                <?php
+                $item($path.'living-off-campus-in-cortland.html', 'Living Off Campus Guide',     '/living-off-campus/');
+                $item($path.'college-apartment-checklist.html',   'College Apartment Checklist', '/college-apartment-checklist/');
+                $item($path.'documents.html',                     'Lease &amp; Documents',       '/documents/');
+                ?>
               </ul>
            </li>
 
-           <li class="<?php print $contact_active ?>"><a href="<?php print $path ?>contact-us.html">Contact Us</a></li>
-
-           <li class="<?php print $checklist_active ?>"><a href="<?php print $path ?>college-apartment-checklist.html"><span class="nav-wide">College Apartment </span>Checklist</a></li>
+           <li class="<?php print $contact_section ? 'active' : '' ?>"><a href="<?php print $path ?>contact-us.html"<?php print $contact_section ? ' aria-current="page"' : '' ?>>Contact Us</a></li>
         </ul>
       </div>
 
       <div class="top-bar-right">
+        <a class="nav-apply<?php print $on_application ? ' is-current' : '' ?>" href="<?php print $apts ?>apartment-rental-application.html"<?php print $on_application ? ' aria-current="page"' : '' ?>>Apply Now</a>
         <a class="nav-phone" href="tel:+16077562921">&#9742; (607) 756-2921</a>
       </div>
     </div>
@@ -508,7 +505,8 @@ function printFooter(){
       <div class="medium-12 columns text-center"> 
         <p class="footer-call">Call us today for more information:<br />
         <a class="footer-phone" href="tel:+16077562921">607.756.2921</a><br />
-        <a href="<?php print $path; ?>contact-us.html">Contact Us Form</a>
+        <a href="<?php print $path; ?>contact-us.html">Contact Us Form</a><br />
+        <a href="<?php print $path; ?>living-off-campus-in-cortland.html">Guide to Living Off Campus in Cortland</a>
         </p>
 
         <p class="footer-social">
@@ -550,6 +548,29 @@ function printFooter(){
         // Foundation is only switched on for the top navigation,
         // so nothing else on the pages changes behavior.
         $('#site-nav').foundation();
+
+        // Phone/tablet menu: Foundation's accordion leaves desktop "menubar" ARIA roles on it,
+        // which confuses screen readers.  Use plain list + link semantics instead, and put
+        // "expanded / collapsed" on the link that opens each section.
+        function fixPhoneMenuAria(){
+          var menu = document.querySelector('#main-menu .top-bar-left > .menu');
+          if( !menu || !menu.classList.contains('accordion-menu') ){ return; }
+          menu.removeAttribute('role');
+          menu.removeAttribute('aria-multiselectable');
+          menu.querySelectorAll('[role]').forEach(function(el){ el.removeAttribute('role'); });
+          menu.querySelectorAll('li.is-accordion-submenu-parent').forEach(function(li){
+            var link = li.querySelector(':scope > a');
+            var sub  = li.querySelector(':scope > ul');
+            if( !link ){ return; }
+            if( sub && sub.id ){ link.setAttribute('aria-controls', sub.id); }
+            link.setAttribute('aria-expanded', li.classList.contains('is-active') || (sub && sub.classList.contains('is-active')) ? 'true' : 'false');
+            li.removeAttribute('aria-expanded');
+            li.removeAttribute('aria-controls');
+          });
+        }
+        fixPhoneMenuAria();
+        $(window).on('changed.zf.mediaquery', function(){ setTimeout(fixPhoneMenuAria, 50); });
+        $('#main-menu').on('down.zf.accordionMenu up.zf.accordionMenu', function(){ setTimeout(fixPhoneMenuAria, 0); });
 
         // banner photos: keep the blurred backdrop in step with the slider
         var $backdrops = $('.hero-backdrop'), showing = 0;

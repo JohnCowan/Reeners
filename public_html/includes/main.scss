@@ -381,11 +381,25 @@ $dark_red: #8a1414;
     background-color: $white;
     border: 1px solid #ccc;
     border-top: 3px solid $dark_red;
-    min-width: 13rem;
+    min-width: 17rem;            /* wide enough for "College Apartment Checklist" in any font */
     box-shadow: 0 4px 10px rgba(0,0,0,.2);
-    a { color: #222; padding: .6rem 1rem; line-height: 1.4; }
+    a { color: #222; padding: .6rem 1rem; line-height: 1.4; white-space: normal; }  /* wrap rather than spill out */
     a:hover, a:focus { background-color: $red; color: $white; }
     .active > a { background-color: #f3dede; color: $red; box-shadow: none; }
+  }
+
+  /* "Apply Now" button at the right of the bar */
+  .nav-apply {
+    display: inline-block;
+    margin-right: .25rem;
+    padding: .45rem 1rem;
+    border: 2px solid $white;
+    border-radius: 3px;
+    color: $white;
+    font-weight: bold;
+    line-height: 1.2;
+    white-space: nowrap;
+    &:hover, &:focus, &.is-current { background-color: $white; color: $red; }
   }
 
   .nav-phone {
@@ -412,12 +426,14 @@ $dark_red: #8a1414;
     .menu .active > a { box-shadow: inset 4px 0 0 $white; }
     .menu.nested a { padding-left: 2rem; }
     .nav-phone { line-height: 1; padding: 1rem; display: block; border-top: 1px solid rgba(255,255,255,.3); }
+    .nav-apply { display: block; margin: .75rem 1rem; text-align: center; }
   }
 
   /* large: everything on one line */
   @media screen and (min-width: 64em) {
     .top-bar { display: flex; align-items: center; justify-content: space-between; }
     .top-bar-left { display: flex; align-items: center; }
+    .top-bar-right { display: flex; align-items: center; }
     .brand { font-size: 1.3rem; padding-right: 1.25rem; }
     .menu.large-horizontal > li > a { font-size: .95rem; padding: 0 .8rem; line-height: $nav_height; }
     .menu.large-horizontal > li.is-dropdown-submenu-parent > a { padding-right: 1.6rem; }
@@ -426,12 +442,13 @@ $dark_red: #8a1414;
   @media screen and (min-width: 64em) {
     .menu.large-horizontal { flex-wrap: nowrap; }   /* Foundation 6.8 menus wrap by default */
   }
-  @media screen and (min-width: 64em) and (max-width: 87.4375em) {
-    .brand { font-size: 1.1rem; padding-right: .5rem; }
-    .menu.large-horizontal > li > a { font-size: .875rem; padding: 0 .55rem; }
+  /* 1024px to 1199px: slightly smaller so everything stays on one line */
+  @media screen and (min-width: 64em) and (max-width: 74.9375em) {
+    .brand { font-size: 1.05rem; padding-right: .5rem; letter-spacing: .02em; }
+    .menu.large-horizontal > li > a { font-size: .9rem; padding: 0 .55rem; }
     .menu.large-horizontal > li.is-dropdown-submenu-parent > a { padding-right: 1.4rem; }
-    .nav-wide { display: none; }     /* "Documents", "Checklist" on narrower screens */
-    .nav-phone { font-size: .875rem; padding: 0 .75rem; }
+    .nav-apply { padding: .4rem .75rem; font-size: .9rem; }
+    .nav-phone { font-size: .9rem; padding: 0 .75rem; }
   }
 }
 
@@ -622,4 +639,30 @@ footer.site-footer a:focus-visible {
 }
 [aria-invalid="true"] {
   border: 2px solid $red;
+}
+
+/* home page: boxes linking to the guide and the checklist */
+.resource-boxes {
+  margin-bottom: 1.5rem;
+  .cell { display: flex; }   /* boxes in a row stay the same height */
+}
+.resource-box {
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.25rem .5rem;
+  background-color: #f7f2f2;
+  border-left: 4px solid $red;
+  h2 { font-size: 1.25rem; }
+}
+
+/* Foundation buttons in the site's red instead of Foundation's blue */
+.button {
+  background-color: $red;
+  &:hover, &:focus { background-color: $dark_red; color: $white; }
+  &.hollow {
+    background-color: transparent;
+    border-color: $red;
+    color: $red;
+    &:hover, &:focus { background-color: $red; border-color: $red; color: $white; }
+  }
 }

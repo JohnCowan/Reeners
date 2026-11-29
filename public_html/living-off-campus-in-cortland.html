@@ -1,0 +1,193 @@
+<?php
+require_once('includes/myUtils.php');
+$params = array(
+				'title'       => 'Living Off Campus in Cortland, NY: A Student Guide',
+				'description' => 'A practical guide for SUNY Cortland students moving off campus: how many can live together, city inspections, trash, parking, internet and your rights.',
+				'keywords'    => ''
+				);
+printHeaders($params);
+
+/*
+ * Guide to living off campus in the City of Cortland.
+ * Facts were checked against the City of Cortland, SUNY Cortland and NY State
+ * sources linked on the page in November 2026.  City rules change, so please
+ * re-check the linked sources once a year (before leasing season) and update
+ * the "Last reviewed" date below.
+ */
+$last_reviewed = 'November 2026';
+?>
+
+<div class="grid-container full" role="main">
+
+  <p>&nbsp;</p>
+
+  <div class="grid-x grid-padding-x">
+    <div class="cell small-12 center">
+      <h1>Living Off Campus in Cortland, NY<br />
+        <span style="font-size: .8em;">A Practical Guide for SUNY Cortland Students</span></h1>
+    </div>
+  </div>
+
+  <div class="grid-x grid-padding-x">
+    <div class="cell small-12 large-9 large-offset-1">
+
+      <p>Moving off campus is a big step. Most off-campus student housing in Cortland is leased for the academic year, and along with your own kitchen and more room comes a lease to sign, city rules, utilities and neighbors. This guide gathers the things students in the City of Cortland most often ask about, with links to the official sources.</p>
+
+      <p class="small"><em>Last reviewed: <?= $last_reviewed ?>. City rules change from time to time, so check the linked sources for the latest details. This guide is general information, not legal advice.</em></p>
+
+      <nav aria-label="On this page" class="callout">
+        <h2 style="font-size: 1.1rem;">On this page</h2>
+        <ul>
+          <li><a href="#occupancy">How many people can live together</a></li>
+          <li><a href="#inspections">City inspections and certificates</a></li>
+          <li><a href="#trash">Trash and recycling</a></li>
+          <li><a href="#parking">Parking</a></li>
+          <li><a href="#internet">Internet and utilities</a></li>
+          <li><a href="#questions">Questions to ask a landlord</a></li>
+          <li><a href="#rights">Your rights as a tenant in New York</a></li>
+          <li><a href="#links">Helpful links</a></li>
+        </ul>
+      </nav>
+
+
+      <h2 id="occupancy">How many people can live together</h2>
+
+      <p>For many years, the City of Cortland limited most houses and apartments to <strong>no more than three unrelated people</strong>.</p>
+
+      <p>In November 2026, the Common Council adopted <strong>Local Law No. 7 of 2026</strong>, which replaces that rule with standards based on each dwelling unit and its square footage under New York State's property maintenance and fire codes. In other words, the question is now whether a unit has enough space, and safe, legal bedrooms, for the number of people living there, not how those people are related.</p>
+
+      <p>What this means for you:</p>
+      <ul>
+        <li>Ask the landlord how many occupants the unit is <strong>approved</strong> for. That number appears on the property's city Rental Certificate of Compliance (see the next section).</li>
+        <li>Don't add extra roommates beyond what your lease and the certificate allow. Overcrowding can put your housing, and your safety, at risk.</li>
+        <li>Be wary of "bedrooms" in attics or basements. Bedrooms need proper fire protection and an emergency exit, such as a window large enough to climb out of.</li>
+      </ul>
+
+
+      <h2 id="inspections">City inspections and certificates</h2>
+
+      <p>Every leased house and apartment in the City of Cortland must be registered with the city and inspected. Under <strong>Local Law No. 8 of 2025</strong>, these units are inspected for fire and safety at least every three years, either by the city's Code Enforcement Division or by a licensed design professional. Properties that pass receive a <strong>Rental Certificate of Compliance</strong>, which lists the approved number of occupants. The city also uses a point system for problem properties, and continued violations can cost an owner the right to lease the property.</p>
+
+      <ul>
+        <li><strong>Ask to see the certificate</strong> before you sign a lease, and check that it's current.</li>
+        <li>SUNY Cortland's off-campus housing list includes only properties whose landlords provide proof of a valid city rental permit, so it's a good place to start your search.</li>
+        <li>Questions about a property? Contact the City of Cortland Code Enforcement Office at <a href="tel:+16077531741">607-753-1741</a>.</li>
+      </ul>
+
+
+      <h2 id="trash">Trash and recycling</h2>
+
+      <p>Many landlords handle trash for their tenants. If yours doesn't, here is how city curbside collection works:</p>
+
+      <ul>
+        <li><strong>Black totes</strong> are for trash. <strong>Blue totes</strong> are for recycling, including flattened cardboard.</li>
+        <li>Put totes at the curb, not in the street, <strong>no earlier than 5:00 p.m. the day before</strong> and <strong>by 5:00 a.m. on collection day</strong>. Lids must be closed. Totes that are overfilled or placed incorrectly are left behind with a sticker explaining why.</li>
+        <li>Collection runs <strong>Monday through Thursday</strong>. Your day depends on which part of the city you live in. The color-coded <a href="https://www.cortlandny.gov/523/Trash-Recycling-Guidelines-Schedule">collection map is on the last page of the city's Trash &amp; Recycling Guidelines</a> (PDF).</li>
+        <li><strong>Bring empty totes back from the curb</strong> by 5:00 p.m. on collection day. Totes left out can lead to penalties for the property owner.</li>
+        <li>When a holiday falls Monday through Thursday, pickup for the rest of that week moves one day later.</li>
+        <li><strong>Glass</strong> is collected separately on the <strong>third Friday</strong> of each month in a city glass bin (register with the Department of Public Works to get one), or you can take it to the Cortland County Recycling Center.</li>
+        <li>Questions: City Department of Public Works, <a href="tel:+16077566221">607-756-6221</a>. Cortland County Recycling Center, <a href="tel:+16077535191">607-753-5191</a>.</li>
+      </ul>
+
+
+      <h2 id="parking">Parking</h2>
+
+      <ul>
+        <li><strong>No parking on any City of Cortland street from 3:00 a.m. to 6:00 a.m.</strong>, all year, unless you have the city's permission. Cars parked overnight on the street can be ticketed. The city has an online form to request overnight permission.</li>
+        <li>Many streets allow parking on <strong>only one side</strong>, or only part of the street. Follow the posted signs.</li>
+        <li>Downtown has free <strong>two-hour</strong> parking on the street and in several city lots. Parking <strong>overnight in a city lot requires a residential parking permit.</strong></li>
+        <li>On-street parking near campus is enforced by the Cortland Police Department. Campus lots have their own rules, including no overnight parking in many lots. Check University Police's parking rules before you park on campus.</li>
+        <li><strong>Ask your landlord about off-street parking.</strong> A spot in a driveway or lot saves a lot of hassle, especially in winter.</li>
+      </ul>
+
+
+      <h2 id="internet">Internet and utilities</h2>
+
+      <p><strong>Find out exactly what your lease includes</strong> before you sign. Common extra costs are electricity, gas or heat, water, internet and cable.</p>
+
+      <ul>
+        <li><strong>Internet providers</strong> in Cortland include Spectrum (cable), and in some neighborhoods fiber from providers such as Empire Access and Verizon. There are also 5G home internet services and satellite options. Availability varies street by street, so check by address.</li>
+        <li><strong>Order early.</strong> Schedule installation two to three weeks before move-in, especially in August when everyone is moving.</li>
+        <li><strong>Utilities in your name?</strong> Ask the landlord which companies serve the unit, and set up accounts before move-in so the power is on when you arrive.</li>
+        <li>Ask whether heat is gas, electric or oil, and what past winter bills have been. Heating is often the biggest surprise expense of a Cortland winter.</li>
+      </ul>
+
+
+      <h2 id="questions">Questions to ask a landlord</h2>
+
+      <ul>
+        <li>How many occupants is the unit approved for? May I see the city's Rental Certificate of Compliance?</li>
+        <li>Is the lease priced per person or for the whole unit? Are payments due by the semester or monthly, and how are they paid?</li>
+        <li>How much is the security deposit, and when is it returned?</li>
+        <li>Which utilities are included: heat, electricity, water, internet, cable, trash?</li>
+        <li>Is the unit furnished? What is provided, and what do I need to bring?</li>
+        <li>Is there off-street parking? Is it included or extra?</li>
+        <li>Who handles snow removal, lawn care, trash and repairs? How do I request a repair, and how quickly are urgent problems fixed?</li>
+        <li>Is there laundry on site?</li>
+        <li>Are there smoke and carbon monoxide detectors in every required location?</li>
+        <li>Does every bedroom have a window or door that can be used as an emergency exit?</li>
+        <li>Is the lease joint (all roommates responsible for the full amount) or individual?</li>
+        <li>Is a parent or guardian required to co-sign or guarantee the lease?</li>
+        <li>What happens if a roommate leaves, or if I study abroad for a semester? Is subletting allowed?</li>
+        <li>Can I see the actual unit I'll be leasing, not just a model?</li>
+      </ul>
+
+
+      <h2 id="rights">Your rights as a tenant in New York</h2>
+
+      <ul>
+        <li><strong>Security deposits are limited to one month's rent</strong>, and a landlord who collects a security deposit can't also demand last month's rent in advance. If your lease is paid by the semester, ask what that works out to per month.</li>
+        <li>After you move out, the landlord has <strong>14 days</strong> to return your deposit or give you an itemized list of deductions. If they miss that deadline, they must return the whole deposit.</li>
+        <li>You can ask for a <strong>walk-through inspection</strong> before you move in and again before you move out.</li>
+        <li><strong>Late fees</strong> are capped at $50 or 5% of the monthly rent, whichever is less.</li>
+        <li><strong>Get everything in writing:</strong> the signed lease, any promises about repairs or furnishings, and a receipt for your deposit.</li>
+        <li><strong>Take dated photos or video</strong> of the unit on move-in day, and again when you move out.</li>
+      </ul>
+
+      <p>The New York State Attorney General's office publishes a free guide to tenants' rights (linked below). If you believe you are being discriminated against in your housing search, SUNY Cortland's Off-Campus Housing page lists where to get help.</p>
+
+
+      <h2 id="links">Helpful links</h2>
+
+      <h3>SUNY Cortland</h3>
+      <ul>
+        <li><a href="https://www2.cortland.edu/student-life/off-campus-living/">Off-Campus Living resources</a></li>
+        <li><a href="https://www2.cortland.edu/offices/campus-activities/off-campus-housing.dot">Off-Campus Housing list and information</a></li>
+        <li><a href="https://www2.cortland.edu/offices/university-police-department/parking-operations-security-services/parking-rules">University Police: campus parking rules</a></li>
+      </ul>
+
+      <h3>City of Cortland</h3>
+      <ul>
+        <li><a href="https://www.cortlandny.gov/523/Trash-Recycling-Guidelines-Schedule">Trash and recycling guidelines, schedule and collection map</a> (PDF)</li>
+        <li><a href="https://www.cortlandny.gov/614/City-wide-Parking-Regulations">City-wide parking regulations</a>, including the overnight parking request form</li>
+        <li><a href="https://www.cortlandny.gov/610/Downtown-Parking">Downtown parking</a></li>
+        <li><a href="https://www.cortlandny.gov/184/Yard-Waste-Collection">Yard waste collection</a></li>
+      </ul>
+
+      <h3>New York State</h3>
+      <ul>
+        <li><a href="https://ag.ny.gov/resources/individuals/tenants-homeowners/tenants">NY Attorney General: Tenants' rights in New York</a></li>
+        <li><a href="https://assembly.ny.gov/write/upload/req/tenants_rights_nys.pdf">NY State Assembly: Tenants' Rights brochure</a> (PDF)</li>
+      </ul>
+
+
+      <div class="callout" style="border-left: 4px solid #b31b1b; margin-top: 2rem;">
+        <h2 style="font-size: 1.25rem;">Looking for an all-inclusive apartment near campus?</h2>
+        <p>Cornerstone Properties' furnished 3-bedroom suites include heat, electricity, water, high-speed internet, cable, trash removal and free off-street parking, all a short walk from SUNY Cortland. Our buildings are in full compliance with City of Cortland rental laws.</p>
+        <p>
+          <a class="button" href="cortland-ny/suny-cortland/off-campus-student-housing/apartments/index.html">See our apartments</a>
+          <a class="button hollow" href="cortland-ny/suny-cortland/off-campus-student-housing/apartment-rental-application.html">Request an application</a>
+        </p>
+        <p>Moving in? Our <a href="college-apartment-checklist.html">College Apartment Checklist</a> lists what we provide and what to bring.</p>
+      </div>
+
+      <p>&nbsp;</p>
+
+    </div>
+  </div>
+
+</div><!-- role=main -->
+
+<?php
+printFooter();
+?>
