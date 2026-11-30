@@ -383,7 +383,8 @@ $dark_red: #8a1414;
     border-top: 3px solid $dark_red;
     min-width: 17rem;            /* wide enough for "College Apartment Checklist" in any font */
     box-shadow: 0 4px 10px rgba(0,0,0,.2);
-    a { color: #222; padding: .6rem 1rem; line-height: 1.4; white-space: normal; }  /* wrap rather than spill out */
+    /* background reset: an older ".menu .active a" rule turned these red on pages in the same section */
+    a { color: #222; background-color: transparent; padding: .6rem 1rem; line-height: 1.4; white-space: normal; }  /* wrap rather than spill out */
     a:hover, a:focus { background-color: $red; color: $white; }
     .active > a { background-color: #f3dede; color: $red; box-shadow: none; }
   }

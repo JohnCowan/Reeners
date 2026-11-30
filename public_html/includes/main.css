@@ -344,9 +344,11 @@ h4 {
     min-width: 17rem;
     /* wide enough for "College Apartment Checklist" in any font */
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    /* background reset: an older ".menu .active a" rule turned these red on pages in the same section */
     /* wrap rather than spill out */ }
     #site-nav .top-bar ul.is-dropdown-submenu a {
       color: #222;
+      background-color: transparent;
       padding: .6rem 1rem;
       line-height: 1.4;
       white-space: normal; }

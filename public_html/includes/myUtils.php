@@ -197,7 +197,7 @@ function printTopNavs(){
   // which section of the menu the current page belongs to (highlights the top-level item)
   $about_section      = preg_match('/about/', $self);
   $apartments_section = preg_match('/apartments\/|apartment-(descriptions|floorplans|locations|rental-application)/', $self);
-  $resources_section  = preg_match('/living-off-campus|college-apartment-checklist|documents/', $self);
+  $resources_section  = preg_match('/living-off-campus|college-apartment-checklist|documents|google-review/', $self);
   $contact_section    = preg_match('/contact-us/', $self);
   $on_application     = preg_match('/apartment-rental-application/', $self);
 
@@ -253,6 +253,7 @@ function printTopNavs(){
                 $item($path.'living-off-campus-in-cortland.html', 'Living Off Campus Guide',     '/living-off-campus/');
                 $item($path.'college-apartment-checklist.html',   'College Apartment Checklist', '/college-apartment-checklist/');
                 $item($path.'documents.html',                     'Lease &amp; Documents',       '/documents/');
+                $item($path.'google-review.html',                 'Review Us on Google',         '/google-review/');
                 ?>
               </ul>
            </li>
@@ -554,7 +555,13 @@ function printFooter(){
         // "expanded / collapsed" on the link that opens each section.
         function fixPhoneMenuAria(){
           var menu = document.querySelector('#main-menu .top-bar-left > .menu');
-          if( !menu || !menu.classList.contains('accordion-menu') ){ return; }
+          if( !menu ){ return; }
+          // desktop drop-downs: Foundation marks each drop-down list as a "menubar"; it should be a "menu"
+          if( menu.classList.contains('dropdown') ){
+            menu.querySelectorAll('ul.is-dropdown-submenu').forEach(function(ul){ ul.setAttribute('role', 'menu'); });
+            return;
+          }
+          if( !menu.classList.contains('accordion-menu') ){ return; }
           menu.removeAttribute('role');
           menu.removeAttribute('aria-multiselectable');
           menu.querySelectorAll('[role]').forEach(function(el){ el.removeAttribute('role'); });
