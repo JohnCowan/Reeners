@@ -79,6 +79,9 @@ function printHeaders($params){
 <?php if( preg_match('/\/ccAdmins\//', $_SERVER['PHP_SELF']) ){ ?>
        <!-- keep the admin pages out of search results -->
        <meta name="robots" content="noindex, nofollow">
+<?php } elseif( !empty($params['noindex']) ){ ?>
+       <!-- this page asked to stay out of search results -->
+       <meta name="robots" content="noindex">
 <?php } ?>
 
        <!-- what Facebook, Messages, Slack, etc. show when a page is shared -->
@@ -253,7 +256,9 @@ function printTopNavs(){
                 $item($path.'living-off-campus-in-cortland.html', 'Living Off Campus Guide',     '/living-off-campus/');
                 $item($path.'college-apartment-checklist.html',   'College Apartment Checklist', '/college-apartment-checklist/');
                 $item($path.'documents.html',                     'Lease &amp; Documents',       '/documents/');
+                /* Mike wants the review link removed 12/01/2026
                 $item($path.'google-review.html',                 'Review Us on Google',         '/google-review/');
+                */
                 ?>
               </ul>
            </li>

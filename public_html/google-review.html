@@ -3,7 +3,8 @@ require_once('includes/myUtils.php');
 $params = array(
 				'title'       => 'Review Cornerstone Properties on Google',
 				'description' => 'Lived in a Cornerstone Properties suite? Share your experience on Google. Use the link or scan the QR code to leave a quick review.',
-				'keywords'    => ''
+				'keywords'    => '',
+				'noindex'     => true    // page is hidden from the menu (12/01/2026); keep it out of search results
 				);
 printHeaders($params);
 
